@@ -45,7 +45,9 @@
       if(!ok){ var first=form.querySelector('.fld.bad input,.fld.bad textarea'); if(first) first.focus(); return; }
       var g=function(n){ return form.querySelector('[name='+n+']').value.trim(); };
       var msg='NEW BID -- '+form.getAttribute('data-service')+'\nName: '+g('name')+'\nContact: '+g('contact')+'\nBudget: '+g('budget')+' '+g('currency')+'\nDetails: '+g('details');
-      window.open('https://wa.me/966532448127?text='+encodeURIComponent(msg),'_blank');
+      var payload={service:form.getAttribute('data-service'),name:g('name'),contact:g('contact'),budget:parseFloat(g('budget'))||null,currency:g('currency'),details:g('details'),website:'',page_url:location.href,utm_source:new URLSearchParams(location.search).get('utm_source'),utm_medium:new URLSearchParams(location.search).get('utm_medium'),utm_campaign:new URLSearchParams(location.search).get('utm_campaign'),consent_analytics:!!(window.hoorviaConsent&&window.hoorviaConsent.analytics)};
+      var openWa=function(){ window.open('https://wa.me/966532448127?text='+encodeURIComponent(msg),'_blank'); };
+      if(window.hoorviaRecordLead){ window.hoorviaRecordLead(payload,openWa); } else { openWa(); }
       if(window.ttq){ try{ ttq.track('SubmitForm',{content_name:form.getAttribute('data-service')}); }catch(e){} }
       var note=form.querySelector('.bid-note');
       if(note){ note.style.display='block'; }
