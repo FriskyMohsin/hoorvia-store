@@ -1,5 +1,5 @@
 
-/* Hoorvia Store — nav, tilt, reveal, bid/order forms, faq, typewriter */
+/* Hoorvia Store — nav, tilt, reveal, order forms, faq, typewriter */
 (function(){
   "use strict";
   // mobile nav
@@ -30,32 +30,6 @@
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   },{threshold:.12});
   document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
-  // bid form -> WhatsApp deep link
-  document.querySelectorAll('.bidform').forEach(function(form){
-    form.addEventListener('submit',function(e){
-      e.preventDefault();
-      var ok=true;
-      form.querySelectorAll('[data-req]').forEach(function(inp){
-        var fld=inp.closest('.fld');
-        var bad=!inp.value.trim();
-        if(inp.type==='email'&&inp.value.trim()){ bad=!/^\S+@\S+\.\S+$/.test(inp.value.trim()); }
-        fld.classList.toggle('bad',bad);
-        if(bad) ok=false;
-      });
-      if(!ok){ var first=form.querySelector('.fld.bad input,.fld.bad textarea'); if(first) first.focus(); return; }
-      var g=function(n){ return form.querySelector('[name='+n+']').value.trim(); };
-      var msg='NEW BID -- '+form.getAttribute('data-service')+'\nName: '+g('name')+'\nContact: '+g('contact')+'\nBudget: '+g('budget')+' '+g('currency')+'\nDetails: '+g('details');
-      var payload={service:form.getAttribute('data-service'),name:g('name'),contact:g('contact'),budget:parseFloat(g('budget'))||null,currency:g('currency'),details:g('details'),website:'',page_url:location.href,utm_source:new URLSearchParams(location.search).get('utm_source'),utm_medium:new URLSearchParams(location.search).get('utm_medium'),utm_campaign:new URLSearchParams(location.search).get('utm_campaign'),consent_analytics:!!(window.hoorviaConsent&&window.hoorviaConsent.analytics)};
-      var openWa=function(){ window.open('https://wa.me/966539198509?text='+encodeURIComponent(msg),'_blank'); };
-      if(window.hoorviaRecordLead){ window.hoorviaRecordLead(payload,openWa); } else { openWa(); }
-      if(window.ttq){ try{ ttq.track('SubmitForm',{content_name:form.getAttribute('data-service')}); }catch(e){} }
-      var note=form.querySelector('.bid-note,.order-note');
-      if(note){ note.style.display='block'; }
-    });
-    form.querySelectorAll('[data-req]').forEach(function(inp){
-      inp.addEventListener('input',function(){ inp.closest('.fld').classList.remove('bad'); });
-    });
-  });
 
   // order form (fixed-price packages) -> WhatsApp deep link
   document.querySelectorAll('.orderform').forEach(function(form){
@@ -77,7 +51,7 @@
       var openWa=function(){ window.open('https://wa.me/966539198509?text='+encodeURIComponent(msg),'_blank'); };
       if(window.hoorviaRecordLead){ window.hoorviaRecordLead(payload,openWa); } else { openWa(); }
       if(window.ttq){ try{ ttq.track('SubmitForm',{content_name:form.getAttribute('data-service')}); }catch(e){} }
-      var note=form.querySelector('.bid-note,.order-note');
+      var note=form.querySelector('.order-note');
       if(note){ note.style.display='block'; }
     });
     form.querySelectorAll('[data-req]').forEach(function(inp){
