@@ -1,5 +1,5 @@
 
-/* Hoorvia Store — nav, tilt, reveal, bid form, faq, typewriter */
+/* Hoorvia Store — nav, tilt, reveal, bid/order forms, faq, typewriter */
 (function(){
   "use strict";
   // mobile nav
@@ -49,11 +49,46 @@
       var openWa=function(){ window.open('https://wa.me/966539198509?text='+encodeURIComponent(msg),'_blank'); };
       if(window.hoorviaRecordLead){ window.hoorviaRecordLead(payload,openWa); } else { openWa(); }
       if(window.ttq){ try{ ttq.track('SubmitForm',{content_name:form.getAttribute('data-service')}); }catch(e){} }
-      var note=form.querySelector('.bid-note');
+      var note=form.querySelector('.bid-note,.order-note');
       if(note){ note.style.display='block'; }
     });
     form.querySelectorAll('[data-req]').forEach(function(inp){
       inp.addEventListener('input',function(){ inp.closest('.fld').classList.remove('bad'); });
+    });
+  });
+
+  // order form (fixed-price packages) -> WhatsApp deep link
+  document.querySelectorAll('.orderform').forEach(function(form){
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var ok=true;
+      form.querySelectorAll('[data-req]').forEach(function(inp){
+        var fld=inp.closest('.fld');
+        var bad=!inp.value.trim();
+        if(fld) fld.classList.toggle('bad',bad);
+        if(bad) ok=false;
+      });
+      if(!ok){ var first=form.querySelector('.fld.bad input,.fld.bad textarea,.fld.bad select'); if(first) first.focus(); return; }
+      var g=function(n){ return form.querySelector('[name='+n+']').value.trim(); };
+      var pkg=g('package');
+      var price=(pkg.match(/\$(\d+)/)||[])[1]||'';
+      var msg='NEW ORDER -- '+form.getAttribute('data-service')+'\nPackage: '+pkg+'\nPrice: $'+price+'\nName: '+g('name')+'\nContact: '+g('contact')+'\nDetails: '+g('details');
+      var payload={service:form.getAttribute('data-service'),package:pkg,price_usd:parseFloat(price)||null,name:g('name'),contact:g('contact'),details:g('details'),website:'',page_url:location.href,utm_source:new URLSearchParams(location.search).get('utm_source'),utm_medium:new URLSearchParams(location.search).get('utm_medium'),utm_campaign:new URLSearchParams(location.search).get('utm_campaign'),consent_analytics:!!(window.hoorviaConsent&&window.hoorviaConsent.analytics)};
+      var openWa=function(){ window.open('https://wa.me/966539198509?text='+encodeURIComponent(msg),'_blank'); };
+      if(window.hoorviaRecordLead){ window.hoorviaRecordLead(payload,openWa); } else { openWa(); }
+      if(window.ttq){ try{ ttq.track('SubmitForm',{content_name:form.getAttribute('data-service')}); }catch(e){} }
+      var note=form.querySelector('.bid-note,.order-note');
+      if(note){ note.style.display='block'; }
+    });
+    form.querySelectorAll('[data-req]').forEach(function(inp){
+      inp.addEventListener('input',function(){ var f=inp.closest('.fld'); if(f) f.classList.remove('bad'); });
+    });
+  });
+  // package card button preselects the package in the order form
+  document.querySelectorAll('.pkg-order').forEach(function(a){
+    a.addEventListener('click',function(){
+      var sel=document.querySelector('.orderform [name=package]');
+      if(sel && a.getAttribute('data-pkg')) sel.value=a.getAttribute('data-pkg');
     });
   });
   // whatsapp float -> tiktok contact event
